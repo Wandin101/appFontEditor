@@ -53,3 +53,38 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+
+*.exe
+*.o
+*.obj
+*.dll
+*.so
+*.dylib
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv
+
+# JSON generated during execution
+ausentes.json
+
+# Output fonts (opcional, você pode querer versionar a fonte corrigida? normalmente não)
+saida/*.ttf
+saida/*.otf
+
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# MSYS2 / local build artifacts
+*.log
+*.tmp
