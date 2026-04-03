@@ -70,14 +70,24 @@ int main(int argc, char *argv[]) {
     const char *fonte_path = argv[1];
     const char *json_path = argv[2];
     
-    // Gera nome da fonte de saída automaticamente
-    char fonte_saida[512];
-    snprintf(fonte_saida, sizeof(fonte_saida), "saida/%s_corrigida.ttf", 
-             strrchr(fonte_path, '/') ? strrchr(fonte_path, '/') + 1 : fonte_path);
-    // Remove extensão .ttf ou .otf
-    char *dot = strrchr(fonte_saida, '.');
+// Gera nome da fonte de saída automaticamente
+char fonte_saida[512];
+// Extrai apenas o nome do arquivo sem caminho
+const char *filename = strrchr(fonte_path, '/');
+    if (!filename) filename = strrchr(fonte_path, '\\'); // Windows
+    if (!filename) filename = fonte_path;
+    else filename++; // pula a barra
+
+// Copia para buffer
+char base_name[256];
+    strcpy(base_name, filename);
+
+// Remove extensão .ttf ou .otf
+char *dot = strrchr(base_name, '.');
     if (dot) *dot = '\0';
-    strcat(fonte_saida, ".ttf");
+
+// Monta caminho de saída
+snprintf(fonte_saida, sizeof(fonte_saida), "saida/%s_corrigida.ttf", base_name);
     
     // Inicializa FreeType
     FT_Library library;
@@ -137,7 +147,7 @@ int main(int argc, char *argv[]) {
     
     // Chama o script Python
     char comando[1024];
-    snprintf(comando, sizeof(comando), "python3 corrige_fonte.py %s", json_path);
+    snprintf(comando, sizeof(comando), "venv\\Scripts\\python corrige_fonte.py %s", json_path);
     printf("\n🚀 Executando: %s\n", comando);
     int ret = system(comando);
     if (ret != 0) {

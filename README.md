@@ -1,47 +1,42 @@
-# 🖌️ Ferramenta Híbrida de Correção de Fontes para Game Dev
+# Ferramenta Híbrida de Correção de Fontes para Game Dev
 
-Este projeto resolve um problema comum em desenvolvimento de jogos: **caracteres ausentes em fontes** (especialmente acentos, cedilha, etc. para PT‑BR).  
-Ele detecta automaticamente quais glifos faltam em uma fonte `.ttf`/`.otf` e permite inseri‑los (no MVP atual, duplica um glifo base existente, ex: a letra `a`).
+Este projeto resolve o problema de **caracteres ausentes em fontes `.ttf`/`.otf`** (acentos, cedilha, etc.) para uso em engines como libGDX.  
+Ele detecta automaticamente os glifos faltantes e os adiciona à fonte **via glifos vetoriais achatados** (flattened), garantindo compatibilidade total com o FreeType do libGDX.
 
-## 🧠 Como funciona (visão geral)
+## 🚀 Como funciona
 
-1. **Programa em C** (com FreeType)
-   - Carrega a fonte.
-   - Verifica uma lista predefinida de caracteres PT‑BR.
-   - Gera um arquivo JSON com os códigos Unicode dos ausentes.
+1. **Programa em C (FreeType)**
+   - Carrega a fonte e verifica quais caracteres PT‑BR estão ausentes.
+   - Gera um arquivo `ausentes.json` com a lista de códigos Unicode.
    - Chama o script Python automaticamente.
 
-2. **Script em Python** (com fontTools)
-   - Lê o JSON.
-   - Para cada caractere ausente, duplica o glifo da letra `a` (ou outro base).
-   - Atualiza a tabela `cmap` da fonte.
-   - Salva uma nova fonte corrigida.
+2. **Script Python (fontTools)**
+   - Lê o JSON e, para cada caractere prioritário (`á`, `ã`, `é`, `õ`, `ç`, `â`, `ê`, `ô`, etc.), cria um **glifo achatado** combinando a letra base e o respectivo acento/cedilha.
+   - Os glifos de acento (`acute`, `tilde`, `cedilha`, `circumflex`) são gerados automaticamente se não existirem na fonte.
+   - As posições dos acentos são ajustáveis manualmente (offsets Y).
+   - Salva uma nova fonte `.ttf` com todos os caracteres adicionados.
 
-> ⚠️ **Estado atual (MVP):** apenas duplica glifos existentes. Futuras versões permitirão upload de imagens personalizadas.
+## 🛠️ Requisitos
 
----
+### Windows (com MSYS2)
 
-## 📦 Requisitos de sistema
+- **MSYS2** com MinGW‑w64 (GCC, FreeType, json‑c)
+  - Instale: `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-json-c`
+- **Python 3.8+** com virtual environment (venv)
+- Dependências Python: `fonttools`, `Pillow` (opcional, para debug)
 
-### Para compilar e executar o código C (Windows)
+### Linux / macOS
 
-- **MSYS2** com **MinGW‑w64** (inclui GCC, FreeType, json‑c)
-  - [Baixar MSYS2](https://www.msys2.org/) – instale no padrão `C:\msys64`
-  - Dentro do terminal **MSYS2 UCRT64** execute:
-    ```bash
-    pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freetype mingw-w64-ucrt-x86_64-json-c make
-    ```
+- Compilador C (gcc), FreeType, json‑c, Python 3, pip.
 
-## 📦 Diretorio
+## 📦 Instalação
 
-appFontEditor/
-├── .gitignore
-├── README.md
-├── requirements.txt
-├── compile.ps1
-├── detecta_fonte.c
-├── corrige_fonte.py
-├── entrada/
-│ └── (coloque sua fonte aqui)
-├── saida/
-└── venv/ (se já criou)
+1. Clone o repositório e entre na pasta.
+2. Crie os diretórios `entrada` e `saida`.
+3. Crie o ambiente virtual Python:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
